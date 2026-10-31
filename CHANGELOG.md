@@ -17,6 +17,14 @@
   log. The system prompt gains a "Your history" paragraph explaining the stubs.
 - `finished` and `failed` events carry a `context` block: elided images and versions, stored text
   results, fetches, compactions.
+- Compaction, step 3: when the previous request reaches `compact_at` of the model's context window
+  (or `budget_tokens`), the middle of the history is folded into a typed summary by the Sonnet-class
+  model of the run's provider (`compactor_model` overrides), the latest artifact source and the
+  manifest's `pin` fields are carried, and the newest turns within `tail_share` stay verbatim. It
+  defers on an open `sequences` pair or a pending retry, waits two turns between compactions, and a
+  compactor failure leaves the history alone. New events `compaction_started` and
+  `compaction_finished`; `context/compaction-NN.json` and `-input.txt` in the run folder; the
+  compactor's cost counts toward the run's cost and cap.
 
 ## v0.1.0 (2026-10-29)
 

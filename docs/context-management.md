@@ -1,8 +1,8 @@
 # Context management: proposal
 
-Status: agreed 2026-10-30 (the open questions at the end record the decisions). Steps 1 and 2 of
-the order of work (elision, `fetch_result`, long text results) are implemented in `context.py` and
-`tools.py`; compaction is next. Follows the shape described in
+Status: agreed 2026-10-30 (the open questions at the end record the decisions). Steps 1 to 3 of
+the order of work are implemented: elision, `fetch_result` and long text results in `context.py` and
+`tools.py`, compaction in `compact.py` (2026-10-31). Follows the shape described in
 "Building AI research agents" (omkard.com): elision runs continuously and loses nothing; compaction
 waits behind a threshold, is structured, and defers when the timing is bad. This document says what
 those two things mean for a skill run, where the differences from a research agent are, and how each
@@ -89,8 +89,10 @@ model will see as output. Four steps, always in this order.
 
 ### 1. Measure
 
-`used` = the input tokens the provider reported for the previous request, fresh plus cached.
-`budget` = the model's context window (`Model.context_window`: 1,000,000 for Claude Opus 5.5 and
+`used` = what the next request will carry at least: the previous request as the provider reported
+it (input, fresh plus cached, plus output, which the next request re-sends) plus an estimate of the
+tool results added since (characters / 4; images by the provider's rule, width x height / 750 after
+scaling the long side to 1568 px). `budget` = the model's context window (`Model.context_window`: 1,000,000 for Claude Opus 5.5 and
 Sonnet 5.5, 1,050,000 for GPT-6.1 Sol and GPT-6 Astra), or `context.budget_tokens` when set. No
 tokenizer in the library.
 
@@ -122,19 +124,27 @@ the marker changes no content, so it never invalidates anything itself.
 
 ### 3. Decide
 
-Skip compaction unless `used >= compact_at * budget` (`compact_at: 0.75`). Defer one turn when the
-last message is a tool call whose result is not in yet, or when the last tool called is the first of a
-pair listed under `context.sequences` (the article's "never mid-sequence").
+Skip compaction unless `used >= compact_at * budget` (`compact_at: 0.75`). Defer one turn when a
+retry is pending, or when the last tool called is the first of a pair listed under
+`context.sequences` (the article's "never mid-sequence"). Never fire again until two new turns have
+gone by, and skip when the middle would be fewer than two turns. A failed compactor call leaves the
+history alone, is reported in `compaction_finished` with an `error`, and is tried once more at most.
 
 ### 4. Compact
 
-- **Partition** the history into pinned, tail and middle. *Pinned*, by role: the first user message
-  always; the latest call of every tool marked `pin_latest: true`; any argument field listed under
-  `pin`. *Tail*: the most recent whole turns that fit in `tail_share` of budget (`0.20`). *Middle*:
-  everything else, earlier summaries included.
+- **Partition** the history into head, tail and middle. *Head*: the first user message. *Tail*:
+  the most recent whole turns (one model response plus the tool results it caused) that fit in
+  `tail_share` of budget (`0.20`), at least one. *Middle*: everything else, an earlier summary
+  included. *Carried* into the summary message by role: the latest value of every `tool.field`
+  listed under `pin`, and the latest accepted artifact source whenever the `write_file` call that
+  produced it is not in the tail, so the model never loses the file it is editing.
 - **Summarise** the middle with one call to the compactor model (`compactor_model`, default the
-  Sonnet-class model of the run's provider: `claude-sonnet-5-5`, `gpt-6.1-sol`), output typed as the
-  base schema plus the manifest's `summary_extra` fields:
+  Sonnet-class model of the run's provider: `claude-sonnet-5-5`, `gpt-6.1-sol`). The compactor also
+  reads the tail, marked as context it must not summarise, so that its picture of the state agrees
+  with what the agent still sees; and it is told not to advise on pace or on finishing, because the
+  second forced run (2026-10-31) showed it turning the user's "10 minutes" into "keep it quick" and
+  the agent finishing on the next request. Output typed as the base schema plus the manifest's
+  `summary_extra` fields:
 
   ```
   established:    [{claim, handle}]        handle = a store key that shows it
@@ -145,11 +155,16 @@ pair listed under `context.sequences` (the article's "never mid-sequence").
   next_action:    str
   ```
 
-- **Rebuild** the history as pinned, then one user-role message headed "Earlier in this run
-  (compacted)" holding the summary, then the tail.
-- **Record** `context/compaction-NN.json` (tokens before and after, turns folded, seconds, cost, the
-  summary) and emit `compaction_started` and `compaction_finished`. The call's cost counts toward the
-  run.
+- **Rebuild** the history as the head with the summary appended to it as a second user message,
+  headed "Earlier in this run (compacted)" (one line from the service with the runs and seconds used
+  of the budget, so the fold is not read as a signal to wrap up; the summary's sections, the pinned
+  fields, the store keys the folded turns referred to, all of them fetchable, and the carried
+  source), then the tail verbatim. The compactor reads the folded turns as text: thinking and prose, tool calls with long
+  sources cut to 40 lines, results with images named by key.
+- **Record** `context/compaction-NN.json` (tokens before and after, turns folded and kept, seconds,
+  cost, the compactor's usage, the summary, the message) and `context/compaction-NN-input.txt` (what
+  the compactor read); emit `compaction_started` and `compaction_finished`. The call's cost counts
+  toward the run's cost and its cap.
 
 ### Manifest
 
@@ -165,10 +180,6 @@ context:
   sequences: []              # pairs of tool names that must not be split by a compaction
   pin: []                    # tool.field names kept verbatim, e.g. write_file.plan
   summary_extra: {}          # extra summary fields, same shape as finish.extra
-tools:
-  write_file:
-    artifact: true           # old versions of its arguments are elided
-    pin_latest: true         # its latest call is pinned through compaction
 ```
 
 Every key has a default; a manifest without a `context:` section gets the behaviour above.
@@ -182,8 +193,6 @@ context:
 profiles:
   advanced:
     context: {keep_turns: 2}
-tools:
-  write_file: {artifact: true, pin_latest: true}
 ```
 
 With elision a deep run peaks near 35k tokens and an advanced run near 50k, so at a 1M window
@@ -212,16 +221,17 @@ for unfold is governed by elision and caching.
    tuned, since a stub the model ignores or over-fetches shows up in the request count.
 2. **Text results in the store.** Small, exercised by the chart example with a deliberately noisy
    render script, since unfold does not trigger it.
-3. **Compaction.** Built and exercised against a lowered `budget_tokens` override (so a deep run
-   crosses it) to check the partition, the deferral, the summary quality and the rebuilt history; at
-   the real budget it is not expected to fire on unfold.
+3. **Compaction.** Built 2026-10-31 (`compact.py`, `tests/test_compaction.py`), exercised against a
+   lowered `budget_tokens` override (so a deep run crosses it) to check the partition, the deferral,
+   the summary quality and the rebuilt history; at the real budget it is not expected to fire on
+   unfold.
 4. **Write-up.** `docs/measurements.md` with the four runs side by side, README section, release
    v0.2.0, product bump, then the remaining evals at the new cost.
 
 ## Open questions
 
-1. Budget: the model's context window with a 75% trigger (decided 2026-10-30). Only the test
-   override remains to be chosen; 40k makes the seasons run cross it.
+1. Budget: the model's context window with a 75% trigger (decided 2026-10-30). The test override
+   for the seasons run is 36k, which the run crosses after its third request.
 2. `fetch_result` returns images as well as text (decided 2026-10-30).
 3. Compactor: Sonnet-class model of the run's provider (decided 2026-10-30).
 4. End users see "Compacting the conversation before continuing" while it runs, and a line in

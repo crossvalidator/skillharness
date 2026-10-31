@@ -18,6 +18,7 @@ from pydantic_ai.messages import ModelMessage
 from pydantic_ai.models import Model
 from pydantic_ai.usage import RunUsage
 
+from .compact import compact, compaction_due
 from .context import CHARS_PER_TOKEN, FETCH_TOOL, elide, paginate, text_head, version_key
 from .contract import (
     ArtifactWrittenEvent,
@@ -67,6 +68,13 @@ class RunState:
     write_ids: dict[str, int] = field(default_factory=dict)  # tool call id -> version number
     fetchable: set[str] = field(default_factory=set)  # store keys shown as stubs, the only ones fetch_result accepts
     context: ContextTotals = field(default_factory=ContextTotals)
+    budget_tokens: int | None = None  # the model's context window or the manifest override; None disables compaction
+    compactor: Model | None = None  # test override for the compactor model
+    compaction_errors: int = 0
+    turns_after_compaction: int = 0  # turns the last compaction kept; two new ones are needed before the next
+    extra_cost: float = 0.0  # compactor calls, in dollars; counted toward the cost cap
+    usage_rows: list[dict[str, int]] = field(default_factory=list)  # one per model request, as reported, compactions included
+    base_tokens: int | None = None  # the first request's input: instructions and tools, what no compaction removes
 
     def emit(self, event: Event) -> None:
         self.events.put_nowait(event)
@@ -81,7 +89,7 @@ class RunState:
         return self.source is not None and all(c in self.last_ok for c in self.skill.manifest.required_commands)
 
     def cost_of(self, usage: RunUsage) -> float:
-        return self.spec.cost_usd(
+        return self.extra_cost + self.spec.cost_usd(
             input_tokens=usage.input_tokens,
             cache_read=usage.cache_read_tokens,
             cache_write=usage.cache_write_tokens,
@@ -140,7 +148,7 @@ async def run_command(ctx: RunContext[RunState], name: str, asked: dict[str, Any
     budget = state.request.budget
     state.check_cost(ctx.usage)
     if state.source is None:
-        raise ModelRetry(f"Nothing to run yet: call write_file first.")
+        raise ModelRetry("Nothing to run yet: call write_file first.")
     if cmd.counts_toward_budget and state.runs >= budget.runs:
         state.refused += 1
         if state.refused >= 2:
@@ -221,9 +229,12 @@ async def run_command(ctx: RunContext[RunState], name: str, asked: dict[str, Any
     return ToolReturn(return_value=content, metadata=metadata)
 
 
-async def elide_history(ctx: RunContext[RunState], messages: list[ModelMessage]) -> list[ModelMessage]:
-    """The Pydantic AI history hook: runs before every model request (see context.py)."""
-    return elide(messages, ctx.deps)
+async def manage_history(ctx: RunContext[RunState], messages: list[ModelMessage]) -> list[ModelMessage]:
+    """The Pydantic AI history hook, before every model request: elide (context.py), then compact
+    when due (compact.py). What it returns is also what the run records as its history."""
+    messages = elide(messages, ctx.deps)
+    due, _ = compaction_due(messages, ctx.deps)
+    return await compact(messages, ctx.deps) if due else messages
 
 
 # --- fetch_result ---
@@ -298,7 +309,7 @@ def make_agent(skill: Skill, model: Model, instructions: str) -> Agent[RunState,
             *(command_tool(skill, c) for c in skill.manifest.commands),
             Tool(fetch_result, takes_ctx=True),
         ],
-        capabilities=[ProcessHistory(elide_history)],
+        capabilities=[ProcessHistory(manage_history)],
         retries=2,
     )
 

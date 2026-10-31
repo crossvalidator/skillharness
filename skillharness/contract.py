@@ -63,6 +63,20 @@ class InfraTotals(BaseModel):
     store_cost_usd: float = 0.0
 
 
+class CompactionRecord(BaseModel):
+    """One compaction: the middle of the history folded into a summary by a cheaper model."""
+
+    round: int  # command rounds done when it happened
+    turns_folded: int
+    turns_kept: int  # the verbatim tail
+    tokens_before: int  # what the previous request used, as reported
+    tokens_after: int  # estimated for the next request
+    seconds: float
+    cost_usd: float  # the compactor's call; counted in the run's cost
+    compactor_model: str
+    key: str  # context/compaction-NN.json in the run folder
+
+
 class ContextTotals(BaseModel):
     """What context management did to the model's history during the run (docs/context-management.md)."""
 
@@ -70,7 +84,7 @@ class ContextTotals(BaseModel):
     elided_versions: int = 0  # earlier artifact versions replaced by a stub in write_file arguments
     stored_text_results: int = 0  # long text results written to the store and shown as a head plus a stub
     fetches: int = 0  # fetch_result calls the model made
-    compactions: list[dict[str, Any]] = []  # one record per compaction: tokens before and after, turns folded, cost
+    compactions: list[CompactionRecord] = []
 
 
 # --- events ---
@@ -115,6 +129,27 @@ class NoteEvent(BaseModel):
     text: str
 
 
+class CompactionStartedEvent(BaseModel):
+    """The history is being folded; the next model request waits for it."""
+
+    type: Literal["compaction_started"] = "compaction_started"
+    round: int
+    tokens_before: int
+    budget_tokens: int
+
+
+class CompactionFinishedEvent(BaseModel):
+    type: Literal["compaction_finished"] = "compaction_finished"
+    round: int
+    tokens_before: int
+    tokens_after: int
+    turns_folded: int
+    seconds: float
+    cost_usd: float
+    key: str | None  # context/compaction-NN.json, or None when the compactor failed
+    error: str | None = None  # set when the compactor failed; the history was left alone
+
+
 class FinishedEvent(BaseModel):
     type: Literal["finished"] = "finished"
     summary: str
@@ -147,6 +182,8 @@ Event = Annotated[
     | CommandStartedEvent
     | CommandFinishedEvent
     | NoteEvent
+    | CompactionStartedEvent
+    | CompactionFinishedEvent
     | FinishedEvent
     | FailedEvent,
     Field(discriminator="type"),

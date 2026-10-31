@@ -141,6 +141,7 @@ Every run leaves `runs/<run_id>/` in the active store. It is the whole record.
 | `rounds/NN/<outputs>`, `rounds/NN/*.png` | that round's outputs and images |
 | `rounds/NN/<command>.txt` | a command log too long to stay in the history, in full |
 | `writes/NN/<artifact>` | every accepted version of the artifact, what a version stub points at |
+| `context/compaction-NN.json`, `-input.txt` | each compaction: tokens before and after, cost, the summary; and what the compactor read |
 | `<outputs>` | the last successful command's outputs, copied to the top at finish |
 | `transcript.json` | every message and tool call as the model last saw it: images stripped, older items as stubs |
 | `result.json` | the `finished` or `failed` event |
@@ -161,7 +162,8 @@ skillharness/
                   network blocked, no secrets, image built from the manifest's sandbox section)
   store/          FileStore protocol; local.py; s3.py (R2 and any S3-compatible store, via obstore,
                   with operation counts for the cost line)
-  context/        v1.1: elision and tool-result offloading policies
+  context.py      elision: stubs for older images and versions, the explicit cache point
+  compact.py      compaction: the threshold, the partition, the compactor call, the rebuilt history
   evals.py        run a list of prompts, measure time, tokens, cost per run, write a Markdown table
   cli.py          skillharness run <skill> "<prompt>" --profile quick --model claude-opus-5-5
 examples/

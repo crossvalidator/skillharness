@@ -1,0 +1,76 @@
+{
+ "round": 2,
+ "turns_folded": 2,
+ "turns_kept": 1,
+ "tokens_before": 42874,
+ "tokens_after": 37028,
+ "seconds": 10.3,
+ "cost_usd": 0.0292,
+ "compactor_model": "claude-sonnet-5-5",
+ "key": "context/compaction-01.json",
+ "budget_tokens": 30000,
+ "compactor_usage": {
+  "input_tokens": 7805,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "output_tokens": 1356
+ },
+ "summary": {
+  "established": [
+   {
+    "claim": "Level guidance for grades 5-8: one or two controls, whole numbers and plain units, show the arithmetic in the readout, define the idea on the spot, a ruler or scale drawn on the object, and a challenge with a target checked by `goal`.",
+    "handle": "references/levels.md"
+   },
+   {
+    "claim": "The levels guide warns against reinforcing 'seasons are caused by distance from the sun'; the figure's caption explicitly rebuts it.",
+    "handle": "references/levels.md"
+   },
+   {
+    "claim": "The example figure (examples/seesaw-flat-g9-12.js) shows the figure() API: title, icon, level, mode, size, question, caption, leavesOut, try, controls (slider/toggle), model(s), goal, readout, draw(m,s,f) using f.rect/text/arrow/line/poly/circle/group/ground/shadow.",
+    "handle": null
+   },
+   {
+    "claim": "Build 1 passed (1158x2223 png) with caption 52 words warning; build 2 with phone, dark and state shots was console-clean with no warnings.",
+    "handle": "rounds/02/figure.png"
+   }
+  ],
+  "identifiers": [
+   "figure.js",
+   "figure.html",
+   "LAT = 40",
+   "TILT = 23.44",
+   "PX = 60",
+   "GY = 300",
+   "X0 = 200",
+   "MONTHS",
+   "decl",
+   "noonAlt",
+   "dayHours",
+   "controls ids: month, tilt",
+   "build({\"state\": \"month=12,tilt=true\", \"phone\": true, \"dark_shot\": true})",
+   "writes/01/figure.js",
+   "rounds/01/figure.png",
+   "rounds/02/figure.png",
+   "rounds/02/figure-state.png",
+   "rounds/02/figure-phone.png",
+   "rounds/02/figure-dark.png"
+  ],
+  "dead_ends": [],
+  "open_questions": [
+   "Are the run 2 screenshots visually fine (labels overlapping, phone layout, dark mode)?",
+   "Is the caption now ≤50 words (no warning appeared in build 2)?",
+   "Does the figure have a goal/challenge check, given the `try` prompt about finding the day of max spread? (Not seen in the visible part of version 3.)"
+  ],
+  "current_state": "figure.js exists (version 3 written in Turn 3, ~6,979 bytes) and builds clean (build run 2 of 8; console clean, ~65 drawn elements, 5 named parts, level 5-8, flat). Run 1 (version 1) passed with only a caption-length warning (52 words, aim ≤50); version 2/3 caption was shortened/rewritten. Run 2 produced screenshots (default, month=12 tilt=true state, phone, dark) at rounds/02/*.png. The agent has not yet been seen to review those images or confirm the caption is now ≤50 words (the run 2 build gave no caption warning).\n\nFigure design: side view of a town at 40°N under the noon sun; a 1 m beam of sunlight spreads over more ground when the sun is low; also a daylight bar and a year plot. Controls: month slider (1-12, step 1, default 6, format \"21 <Month>\") and an \"Earth's tilt (23°)\" toggle (default true). Model computes noon altitude = 90 − 40 + declination, spread = 1/sin(alt), share = 100/spread, daylight hours via the sunrise equation. Caption says distance is not the cause (Earth is closest in January). leavesOut names thermal lag (hottest weeks about a month after the longest day), 40°N location, southern hemisphere swapped, only noon sun shown. Tour enabled (tour: true), depth: \"deep\".",
+  "next_action": "Review the run 2 screenshots (rounds/02/figure.png, figure-state.png, figure-phone.png, figure-dark.png) for layout, legibility and correctness, fix any problems, and rebuild; then give the teacher a short summary of the figure."
+ },
+ "pins": {
+  "write_file.plan": "Grades 5-8, deep: a side view of a town at 40°N under the noon sun — a 1 m beam of sunlight spreads over more ground when the sun is low, plus a daylight bar and a year plot; month slider and an Earth's-tilt toggle."
+ },
+ "keys": [
+  "writes/01/figure.js",
+  "rounds/01/figure.png"
+ ],
+ "source_carried": false,
+ "message": "# Earlier in this run (compacted)\n\nThe service folded your first 2 turns into this summary to keep the run within its context window; the turns after it are complete. Treat the summary as what happened. It changes nothing about your task or budget: 2 of 8 runs used, 192 s of 600 s elapsed.\n\n## Established\n- Level guidance for grades 5-8: one or two controls, whole numbers and plain units, show the arithmetic in the readout, define the idea on the spot, a ruler or scale drawn on the object, and a challenge with a target checked by `goal`. (see references/levels.md)\n- The levels guide warns against reinforcing 'seasons are caused by distance from the sun'; the figure's caption explicitly rebuts it. (see references/levels.md)\n- The example figure (examples/seesaw-flat-g9-12.js) shows the figure() API: title, icon, level, mode, size, question, caption, leavesOut, try, controls (slider/toggle), model(s), goal, readout, draw(m,s,f) using f.rect/text/arrow/line/poly/circle/group/ground/shadow.\n- Build 1 passed (1158x2223 png) with caption 52 words warning; build 2 with phone, dark and state shots was console-clean with no warnings. (see rounds/02/figure.png)\n\n## Exact identifiers\n- figure.js\n- figure.html\n- LAT = 40\n- TILT = 23.44\n- PX = 60\n- GY = 300\n- X0 = 200\n- MONTHS\n- decl\n- noonAlt\n- dayHours\n- controls ids: month, tilt\n- build({\"state\": \"month=12,tilt=true\", \"phone\": true, \"dark_shot\": true})\n- writes/01/figure.js\n- rounds/01/figure.png\n- rounds/02/figure.png\n- rounds/02/figure-state.png\n- rounds/02/figure-phone.png\n- rounds/02/figure-dark.png\n\n## Dead ends\n- none\n\n## Open questions\n- Are the run 2 screenshots visually fine (labels overlapping, phone layout, dark mode)?\n- Is the caption now ≤50 words (no warning appeared in build 2)?\n- Does the figure have a goal/challenge check, given the `try` prompt about finding the day of max spread? (Not seen in the visible part of version 3.)\n\n## Current state\nfigure.js exists (version 3 written in Turn 3, ~6,979 bytes) and builds clean (build run 2 of 8; console clean, ~65 drawn elements, 5 named parts, level 5-8, flat). Run 1 (version 1) passed with only a caption-length warning (52 words, aim ≤50); version 2/3 caption was shortened/rewritten. Run 2 produced screenshots (default, month=12 tilt=true state, phone, dark) at rounds/02/*.png. The agent has not yet been seen to review those images or confirm the caption is now ≤50 words (the run 2 build gave no caption warning).\n\nFigure design: side view of a town at 40°N under the noon sun; a 1 m beam of sunlight spreads over more ground when the sun is low; also a daylight bar and a year plot. Controls: month slider (1-12, step 1, default 6, format \"21 <Month>\") and an \"Earth's tilt (23°)\" toggle (default true). Model computes noon altitude = 90 − 40 + declination, spread = 1/sin(alt), share = 100/spread, daylight hours via the sunrise equation. Caption says distance is not the cause (Earth is closest in January). leavesOut names thermal lag (hottest weeks about a month after the longest day), 40°N location, southern hemisphere swapped, only noon sun shown. Tour enabled (tour: true), depth: \"deep\".\n\n## Next action\nReview the run 2 screenshots (rounds/02/figure.png, figure-state.png, figure-phone.png, figure-dark.png) for layout, legibility and correctness, fix any problems, and rebuild; then give the teacher a short summary of the figure.\n\n## Your write_file.plan\nGrades 5-8, deep: a side view of a town at 40°N under the noon sun — a 1 m beam of sunlight spreads over more ground when the sun is low, plus a daylight bar and a year plot; month slider and an Earth's-tilt toggle.\n\n## Stored results from these turns\n`writes/01/figure.js`, `rounds/01/figure.png`; `fetch_result(key)` brings any of them back."
+}

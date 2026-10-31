@@ -1,0 +1,82 @@
+{
+ "round": 3,
+ "turns_folded": 4,
+ "turns_kept": 1,
+ "tokens_before": 39458,
+ "tokens_after": 32128,
+ "seconds": 10.4,
+ "cost_usd": 0.0293,
+ "compactor_model": "claude-sonnet-5-5",
+ "key": "context/compaction-01.json",
+ "budget_tokens": 36000,
+ "compactor_usage": {
+  "input_tokens": 7816,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "output_tokens": 1363
+ },
+ "summary": {
+  "established": [
+   {
+    "claim": "Level guidance for grades 5-8: use one or two controls and whole numbers with plain units. Show the arithmetic in the readout and define the idea on the spot. Draw a ruler or scale on the object, and set a goal challenge with a target. Do not reinforce the false idea that seasons come from distance from the Sun.",
+    "handle": "references/levels.md"
+   },
+   {
+    "claim": "The seesaw example shows the figure API: figure({title, icon, level, mode, size, question, caption, leavesOut, try, controls[{id,label,min,max,step,value,unit | type:'toggle'}], model(s), goal(m,s), readout(m,s), draw(m,s,f)}). It uses f.rect, f.text, f.arrow, f.line, f.poly, f.circle, f.group, f.ground and f.shadow, and the colour names cool, accent, warm, soft, edge, mid, lo, ink, paper and good.",
+    "handle": "examples/seesaw-flat-g9-12.js"
+   },
+   {
+    "claim": "Build rounds 1 to 3 all passed with a clean console. There were no errors in the desktop, phone or dark renders.",
+    "handle": "rounds/03/figure.png"
+   }
+  ],
+  "identifiers": [
+   "figure.js",
+   "figure.html",
+   "LAT=45",
+   "TILT=23.4",
+   "G=300 (ground y)",
+   "XA=290",
+   "PX=7",
+   "BEAM_M=10",
+   "L=250",
+   "declination(month,tilt) = TILT*sin(2π(day-80)/365), with day=(month-0.5)*30.44",
+   "dayInfo(dec) returns {hours, sunshine}",
+   "sunAt(h)",
+   "build({phone:true, dark_shot:true})",
+   "build({state:\"month=6,tilt=true\"})",
+   "rounds/03/figure.png",
+   "rounds/03/figure-phone.png",
+   "rounds/03/figure-dark.png",
+   "writes/01/figure.js",
+   "writes/02/figure.js"
+  ],
+  "dead_ends": [],
+  "open_questions": [
+   "Does version 4 look right in the desktop, phone and dark renders? Check for overlap, clipping and readability.",
+   "Is there a goal or 'try' challenge, as grade 5-8 guidance recommends? The truncated source did not show this.",
+   "Is the readout showing plain numbers and arithmetic, such as noon Sun height and patch length?",
+   "Does the plot's sunshine-per-day measure (relative to the equinox value, via q/cos(phi)*100) make sense to a grade 6 learner?"
+  ],
+  "current_state": "figure.js exists (version 4 written in Turn 4, 7171 bytes; earlier versions at writes/01/figure.js and writes/02/figure.js). Build round 3 passed with a clean console. It produced figure.png, figure-phone.png and figure-dark.png (rounds/03/...). I have not yet looked at the round 3 images, and I have not checked whether version 4 fixed anything. The figure is a grade 5-8, deep, flat figure with size [780,380] and title \"Summer and winter sunlight\". The question is \"Why is summer hotter than winter?\". It shows a noon sunbeam, 10 m wide, landing on a ruled patch of ground at 45°N. It has 2 controls, a month slider and an axis-tilt toggle. It also has a plot of sunshine per day across the year. The caption says the tilt makes the noon Sun higher and its light more concentrated, that days are longer, and that distance is not the cause because Earth is closest to the Sun in January. The user has about 10 minutes, and 3 of 8 build runs are used.",
+  "next_action": "Fetch and inspect rounds/03/figure.png, figure-phone.png and figure-dark.png. Check the layout and readability, and that the readout and plot are correct. Fix any problems with one more write_file and build, or finish and give the teacher a short summary. Work quickly."
+ },
+ "pins": {
+  "write_file.plan": "Grades 5-8, deep, flat: a sunbeam from the noon Sun landing on a ruled patch of ground in a town at 45°N, with a month slider, an axis-tilt toggle, and a plot of sunshine per day across the year."
+ },
+ "keys": [
+  "writes/01/figure.js",
+  "rounds/01/figure.png",
+  "rounds/01/figure-phone.png",
+  "rounds/01/figure-dark.png",
+  "writes/02/figure.js",
+  "rounds/02/figure.png",
+  "rounds/02/figure-state.png",
+  "writes/03/figure.js",
+  "rounds/03/figure.png",
+  "rounds/03/figure-phone.png",
+  "rounds/03/figure-dark.png"
+ ],
+ "source_carried": true,
+ "message": "# Earlier in this run (compacted)\n\nThe service folded your first 4 turns into this summary to keep the run within its context window; the turns after it are complete. Treat the summary as what happened.\n\n## Established\n- Level guidance for grades 5-8: use one or two controls and whole numbers with plain units. Show the arithmetic in the readout and define the idea on the spot. Draw a ruler or scale on the object, and set a goal challenge with a target. Do not reinforce the false idea that seasons come from distance from the Sun. (see references/levels.md)\n- The seesaw example shows the figure API: figure({title, icon, level, mode, size, question, caption, leavesOut, try, controls[{id,label,min,max,step,value,unit | type:'toggle'}], model(s), goal(m,s), readout(m,s), draw(m,s,f)}). It uses f.rect, f.text, f.arrow, f.line, f.poly, f.circle, f.group, f.ground and f.shadow, and the colour names cool, accent, warm, soft, edge, mid, lo, ink, paper and good. (see examples/seesaw-flat-g9-12.js)\n- Build rounds 1 to 3 all passed with a clean console. There were no errors in the desktop, phone or dark renders. (see rounds/03/figure.png)\n\n## Exact identifiers\n- figure.js\n- figure.html\n- LAT=45\n- TILT=23.4\n- G=300 (ground y)\n- XA=290\n- PX=7\n- BEAM_M=10\n- L=250\n- declination(month,tilt) = TILT*sin(2π(day-80)/365), with day=(month-0.5)*30.44\n- dayInfo(dec) returns {hours, sunshine}\n- sunAt(h)\n- build({phone:true, dark_shot:true})\n- build({state:\"month=6,tilt=true\"})\n- rounds/03/figure.png\n- rounds/03/figure-phone.png\n- rounds/03/figure-dark.png\n- writes/01/figure.js\n- writes/02/figure.js\n\n## Dead ends\n- none\n\n## Open questions\n- Does version 4 look right in the desktop, phone and dark renders? Check for overlap, clipping and readability.\n- Is there a goal or 'try' challenge, as grade 5-8 guidance recommends? The truncated source did not show this.\n- Is the readout showing plain numbers and arithmetic, such as noon Sun height and patch length?\n- Does the plot's sunshine-per-day measure (relative to the equinox value, via q/cos(phi)*100) make sense to a grade 6 learner?\n\n## Current state\nfigure.js exists (version 4 written in Turn 4, 7171 bytes; earlier versions at writes/01/figure.js and writes/02/figure.js). Build round 3 passed with a clean console. It produced figure.png, figure-phone.png and figure-dark.png (rounds/03/...). I have not yet looked at the round 3 images, and I have not checked whether version 4 fixed anything. The figure is a grade 5-8, deep, flat figure with size [780,380] and title \"Summer and winter sunlight\". The question is \"Why is summer hotter than winter?\". It shows a noon sunbeam, 10 m wide, landing on a ruled patch of ground at 45°N. It has 2 controls, a month slider and an axis-tilt toggle. It also has a plot of sunshine per day across the year. The caption says the tilt makes the noon Sun higher and its light more concentrated, that days are longer, and that distance is not the cause because Earth is closest to the Sun in January. The user has about 10 minutes, and 3 of 8 build runs are used.\n\n## Next action\nFetch and inspect rounds/03/figure.png, figure-phone.png and figure-dark.png. Check the layout and readability, and that the readout and plot are correct. Fix any problems with one more write_file and build, or finish and give the teacher a short summary. Work quickly.\n\n## Your write_file.plan\nGrades 5-8, deep, flat: a sunbeam from the noon Sun landing on a ruled patch of ground in a town at 45°N, with a month slider, an axis-tilt toggle, and a plot of sunshine per day across the year.\n\n## Stored results from these turns\n`writes/01/figure.js`, `rounds/01/figure.png`, `rounds/01/figure-phone.png`, `rounds/01/figure-dark.png`, `writes/02/figure.js`, `rounds/02/figure.png`, `rounds/02/figure-state.png`, `writes/03/figure.js`, `rounds/03/figure.png`, `rounds/03/figure-phone.png`, `rounds/03/figure-dark.png`; `fetch_result(key)` brings any of them back.\n\n## Current `figure.js` (version 3, as you last wrote it; a `write_file` call still replaces the whole file)\n```\nconst LAT = 45;            // town at 45° north\nconst TILT = 23.4;         // Earth's axis tilt, degrees\nconst G = 300;             // ground line y\nconst XA = 290;            // where the sunlit patch starts (0 m on the ruler)\nconst PX = 7;              // pixels per metre\nconst BEAM_M = 10;         // beam width in metres\nconst W = BEAM_M * PX;\nconst L = 250;             // distance from patch centre to drawn Sun\nconst MONTHS = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"];\nconst rad = (d) => (d * Math.PI) / 180;\n\nfunction declination(month, tilt) {\n  if (!tilt) return 0;\n  const day = (month - 0.5) * 30.44;\n  return TILT * Math.sin((2 * Math.PI * (day - 80)) / 365);\n}\nfunction dayInfo(dec) {\n  const phi = rad(LAT), d = rad(dec);\n  const cosH = Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(d)));\n  const H = Math.acos(cosH);\n  const q = H * Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.sin(H);\n  return { hours: (2 * H * 180) / Math.PI / 15, sunshine: (q / Math.cos(phi)) * 100 };\n}\nfunction sunAt(h) {\n  const patch = (BEAM_M / Math.sin(rad(h))) * PX;\n  const cx = XA + patch / 2;\n  return { patch, cx, sx: cx - L * Math.cos(rad(h)), sy: G - L * Math.sin(rad(h)) };\n}\n\nfigure({\n  title: \"Summer and winter sunlight\",\n  icon: \"☀️\",\n  level: \"5-8\",\n  depth: \"deep\",\n  mode: \"flat\",\n  size: [780, 380],\n  question: \"Why is summer hotter than winter?\",\n  caption:\n    \"Earth's axis is tilted, so in summer our half leans toward the Sun. The noon Sun climbs higher, and its light is concentrated: the same beam lands on less ground, heating each metre more. Days are longer too. Distance isn't the cause: Earth is closest to the Sun in January.\",\n  leavesOut:\n    \"This is a town at 45° north, like Milan or Minneapolis; south of the equator the seasons are swapped. Air, clouds and oceans matter too, which is why the hottest weeks come about a month after the longest day.\",\n  try: \"Find the month when the same beam squeezes onto the least ground. Then switch the tilt off and watch the seasons vanish.\",\n  controls: [\n    { id: \"month\", label: \"Month\", min: 1, max: 12, step: 1, value: 1, format: (v) => MONTHS[Math.round(v) - 1] },\n    { id: \"tilt\", label: \"Earth's axis tilted (23°)\", type: \"toggle\", value: true },\n  ],\n  tour: true,\n\n  model(s) {\n    const dec = declination(s.month, s.tilt);\n    const h = 90 - LAT + dec;                      // noon Sun height, degrees\n    const patchM = Math.round(BEAM_M / Math.sin(rad(h)));\n    const perM = Math.round(100 / patchM);\n    const info = dayInfo(dec);\n    return {\n      h, height: Math.round(h), patchM, perM,\n      hours: Math.round(info.hours), sunshine: Math.round(info.sunshine),\n      strength: Math.sin(rad(h)),\n    };\n  },\n  goal: (m, s) => s.tilt && Math.round(s.month) === 6,\n  readout: (m, s) => [\n    `Noon Sun: ${m.height}° above the ground. The 10 m wide beam covers ${m.patchM} m of ground.`,\n    `Sunlight on each metre: 100 units ÷ ${m.patchM} m = ${m.perM} units`,\n    `Daylight: ${m.hours} hours. Sunshine for the whole day: ${m.sunshine} (a spring day = 100)`,\n  ],\n\n  draw(m, s, f) {\n    const h = m.h;\n    const { patch, cx, sx, sy } = sunAt(h);\n    const d = [Math.cos(rad(h)), Math.sin(rad(h))];\n    const n = [Math.sin(rad(h)), -Math.cos(rad(h))];\n    const xB = XA + patch;\n    const farR = [sx + (W / 2) * n[0], sy + (W / 2) * n[1]];\n    const farL = [sx - (W / 2) * n[0], sy - (W / 2) * n[1]];\n    const at = (t, k) => [sx + t * W * n[0] + k * d[0], sy + t * W * n[1] + k * d[1]];\n\n    // the Sun's noon path through the year (faint), June and December marked\n    const path = [];\n    for (let a = 90 - LAT - TILT; a <= 90 - LAT + TILT + 0.01; a += 2) {\n      const p = sunAt(a);\n      path.push([p.sx, p.sy]);\n    }\n    const june = sunAt(90 - LAT + TILT), dec = sunAt(90 - LAT - TILT), eq = sunAt(90 - LAT);\n\n    // rays: 5 arrows, one per 2 m of beam\n    const rays = [0, 1, 2, 3, 4].map((i) => {\n      const t = (i + 0.5) / 5 - 0.5;\n      const gx = cx + t * patch;\n      const start = at(t, 40);\n      return f.arrow(start[0], start[1], gx, G - 3, { stroke: \"warm\", width: 2, head: 7 });\n    });\n\n    // beam width marker across the beam\n    const w1 = at(-0.5, 62), w2 = at(0.5, 62);\n    const lbl = f.polar(XA, G, 58, 270 + h / 2);\n    const curve = (x) => (s.tilt ? dayInfo(declination(x, true)).sunshine : 100);\n\n    return [\n      f.rect(0, 0, 600, G, { fill: \"sky\" }),\n      f.rect(0, G, 600, 80, { fill: \"earth\" }),\n\n      // sun path\n      f.poly(path, { open: true, fill: \"none\", stroke: \"lo\", width: 1.5, dash: \"4 5\" }),\n      f.text(june.sx - 40, june.sy + 5, \"June\", { size: 14, fill: \"mid\", anchor: \"end\" }),\n      f.text(eq.sx - 40, eq.sy + 5, \"Mar, Sep\", { size: 14, fill: \"mid\", anchor: \"end\" }),\n      f.text(dec.sx - 40, dec.sy + 5, \"December\", { size: 14, fill: \"mid\", anchor: \"end\" }),\n\n      // house for scale (about 7 m tall)\n      f.shadow(545, G + 2, 30),\n      f.rect(522, G - 34, 46, 34, { r: 3, fill: \"paper\", shadow: true }),\n      f.poly([[516, G - 32], [545, G - 54], [574, G - 32]], { fill: \"ink\" }),\n      f.rect(538, G - 18, 12, 18, { r: 2, fill: \"mid\" }),\n\n      // beam\n      f.poly([[XA, G], [xB, G], farR, farL], { fill: \"warm-soft\", opacity: 0.85 }),\n      f.line(XA, G, farL[0], farL[1], { stroke: \"warm\", width: 1.5 }),\n      f.line(xB, G, farR[0], farR[1], { stroke: \"warm\", width: 1.5 }),\n      rays,\n      f.line(w1[0], w1[1], w2[0], w2[1], { stroke: \"ink\", width: 2 }),\n      f.text(w2[0] + 8 * n[0] + 4, w2[1] + 8 * n[1], \"10 m wide\", { size: 14, anchor: \"start\" }),\n      f.circle(sx, sy, 32, { fill: \"sun\", glow: true }),\n\n      // sunlit patch, brighter when concentrated\n      f.rect(XA, G - 4, patch, 8, { r: 3, fill: \"warm\", opacity: f.map(m.strength, 0.35, 0.95, 0.35, 1) }),\n\n      // angle of the Sun\n      f.line(XA - 70, G, XA, G, { stroke: \"mid\", width: 1.5 }),\n      f.arc(XA, G, 40, 270, 270 + h, { stroke: \"ink\", width: 2 }),\n      f.text(lbl[0] - 4, lbl[1] + 5, `${m.height}°`, { size: 14, weight: 600, anchor: \"end\" }),\n\n      // ruler and measured length\n      f.ruler(XA, XA + 30 * PX, G + 10, { count: 30, every: 5, label: (i) => `${i}` }),\n      f.text(XA + 30 * PX + 10, G + 38, \"m\", { size: 14, fill: \"mid\", anchor: \"start\" }),\n      f.line(XA, G + 56, xB, G + 56, { stroke: \"accent\", width: 3 }),\n      f.line(XA, G + 50, XA, G + 62, { stroke: \"accent\", width: 3 }),\n      f.line(xB, G + 50, xB, G + 62, { stroke: \"accent\", width: 3 }),\n      f.text(xB + 8, G + 61, `${m.patchM} m of ground`, { size: 14, weight: 600, fill: \"accent\", anchor: \"start\" }),\n\n      // plot: sunshine per day through the year\n      f.text(700, 26, \"Sunshine per day\", { size: 14, weight: 600 }),\n      f.plot(648, 62, 120, 236, {\n        x: [1, 12], y: [0, 180],\n        xTick: (v) => \"JFMAMJJASOND\"[Math.round(v) - 1] || \"\",\n        xTicks: 12, yTicks: 4,\n        lines: [\n          { fn: () => 100, stroke: \"lo\", dash: \"4 4\" },\n          { fn: curve, stroke: \"warm\" },\n        ],\n        marks: [{ x: s.month, y: m.sunshine, fill: \"accent\", drop: true }],\n        xLabel: \"month\",\n      }),\n    ];\n  },\n});\n\n```"
+}

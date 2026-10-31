@@ -16,8 +16,8 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from pydantic import BaseModel
-from pydantic_ai import Agent, ModelMessagesTypeAdapter, UsageLimitExceeded, UsageLimits
-from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart
+from pydantic_ai import Agent, UsageLimitExceeded, UsageLimits
+from pydantic_ai.messages import ModelMessage, TextPart
 from pydantic_ai.models import Model
 from pydantic_ai.usage import RunUsage
 
@@ -28,6 +28,7 @@ from .sandbox import CommandBackend
 from .skill import Skill
 from .store import FileStore
 from .tools import BudgetStop, RunState, make_agent
+from .transcript import per_request_usage, strip_images, usage_row
 
 TRANSCRIPT_KEY = "transcript.json"
 RESULT_KEY = "result.json"
@@ -50,39 +51,8 @@ def describe_failure(error: Exception) -> str:
     return f"{name}: {first[:240]}" if first else name
 
 
-def strip_images(messages: list[ModelMessage]) -> Any:
-    """Transcript as JSON-able data with image bytes replaced by their store key."""
-    data = ModelMessagesTypeAdapter.dump_python(messages, mode="json")
-
-    def walk(node: Any) -> Any:
-        if isinstance(node, dict):
-            if node.get("kind") == "binary" and "data" in node:
-                return {k: ("<see identifier>" if k == "data" else v) for k, v in node.items()}
-            return {k: walk(v) for k, v in node.items()}
-        if isinstance(node, list):
-            return [walk(v) for v in node]
-        return node
-
-    return walk(data)
-
-
-def per_request_usage(messages: list[ModelMessage]) -> list[dict[str, int]]:
-    rows = []
-    for m in messages:
-        if isinstance(m, ModelResponse):
-            u = m.usage
-            rows.append(
-                {
-                    "input_tokens": u.input_tokens,
-                    "cache_read_tokens": u.cache_read_tokens,
-                    "cache_write_tokens": u.cache_write_tokens,
-                    "output_tokens": u.output_tokens,
-                }
-            )
-    return rows
-
-
-def totals(spec: ModelSpec, usage: RunUsage) -> UsageTotals:
+def totals(spec: ModelSpec, usage: RunUsage, extra_cost: float = 0.0) -> UsageTotals:
+    """The run's model usage. Token counts are the run model's; `extra_cost` adds the compactor's calls."""
     return UsageTotals(
         requests=usage.requests,
         input_tokens=usage.input_tokens,
@@ -90,7 +60,8 @@ def totals(spec: ModelSpec, usage: RunUsage) -> UsageTotals:
         cache_write_tokens=usage.cache_write_tokens,
         output_tokens=usage.output_tokens,
         cost_usd=round(
-            spec.cost_usd(
+            extra_cost
+            + spec.cost_usd(
                 input_tokens=usage.input_tokens,
                 cache_read=usage.cache_read_tokens,
                 cache_write=usage.cache_write_tokens,
@@ -102,7 +73,8 @@ def totals(spec: ModelSpec, usage: RunUsage) -> UsageTotals:
 
 
 class PydanticAIRunner:
-    """Runs one request. `model` overrides the provider model (tests pass a FunctionModel)."""
+    """Runs one request. `model` overrides the provider model and `compactor` the compaction model
+    (tests pass FunctionModels)."""
 
     def __init__(
         self,
@@ -111,6 +83,7 @@ class PydanticAIRunner:
         store: FileStore,
         *,
         model: Model | None = None,
+        compactor: Model | None = None,
         models: dict[str, ModelSpec] = MODELS,
         stream: bool = True,
     ) -> None:
@@ -118,6 +91,7 @@ class PydanticAIRunner:
         self.backend = backend
         self.store = store
         self.model_override = model
+        self.compactor_override = compactor
         self.models = models
         self.stream = stream
 
@@ -136,8 +110,18 @@ class PydanticAIRunner:
         spec = self.models.get(request.model) or self.models[DEFAULT_MODEL]
         manifest = self.skill.manifest
         context_spec = manifest.context_for(request.profile) if request.profile in manifest.profiles else manifest.context
-        state = RunState(request, self.skill, self.backend, self.store, spec, queue, context_spec=context_spec)
         model = self.model_override or make_model(spec)
+        state = RunState(
+            request,
+            self.skill,
+            self.backend,
+            self.store,
+            spec,
+            queue,
+            context_spec=context_spec,
+            budget_tokens=context_spec.budget_tokens or model.context_window,
+            compactor=self.compactor_override,
+        )
         agent = make_agent(self.skill, model, system_prompt(self.skill, request))
         settings = None if self.model_override else make_settings(spec, request.budget.effort)
         limits = UsageLimits(request_limit=request.budget.request_limit)
@@ -160,6 +144,9 @@ class PydanticAIRunner:
                                     async for _ in request_stream:
                                         pass
                             elif Agent.is_call_tools_node(node):
+                                state.usage_rows.append(usage_row(node.model_response.usage))
+                                if state.base_tokens is None and node.model_response.usage.input_tokens:
+                                    state.base_tokens = node.model_response.usage.input_tokens
                                 for part in node.model_response.parts:
                                     if isinstance(part, TextPart) and part.content.strip():
                                         state.emit(NoteEvent(text=part.content.strip()))
@@ -188,7 +175,7 @@ class PydanticAIRunner:
                     transcript_key=None,
                     rounds=state.rounds,
                     seconds=round(time.monotonic() - state.started, 1),
-                    usage=totals(spec, usage),
+                    usage=totals(spec, usage, state.extra_cost),
                     context=state.context,
                 )
             )
@@ -205,13 +192,15 @@ class PydanticAIRunner:
         usage: RunUsage,
     ) -> FinishedEvent | FailedEvent:
         seconds = round(time.monotonic() - state.started, 1)
-        use = totals(state.spec, usage)
+        use = totals(state.spec, usage, state.extra_cost)
         request = state.request
         manifest = state.skill.manifest
         await state.store.put(
             state.run_id,
             TRANSCRIPT_KEY,
-            json.dumps({"messages": strip_images(messages), "per_request_usage": per_request_usage(messages)}, indent=1).encode(),
+            json.dumps(
+                {"messages": strip_images(messages), "per_request_usage": state.usage_rows or per_request_usage(messages)}, indent=1
+            ).encode(),
         )
         base: dict[str, Any] = {
             "run_id": request.run_id,

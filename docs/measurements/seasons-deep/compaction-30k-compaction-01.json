@@ -1,0 +1,72 @@
+{
+ "round": 2,
+ "turns_folded": 2,
+ "turns_kept": 1,
+ "tokens_before": 40162,
+ "tokens_after": 34756,
+ "seconds": 13.3,
+ "cost_usd": 0.044,
+ "compactor_model": "claude-sonnet-5-5",
+ "key": "context/compaction-01.json",
+ "budget_tokens": 30000,
+ "compactor_usage": {
+  "input_tokens": 12986,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "output_tokens": 1798
+ },
+ "summary": {
+  "established": [
+   {
+    "claim": "Level guidance for grades 5-8: one or two controls; whole numbers and plain units; show the arithmetic in the readout; define the idea on the spot; draw a ruler or scale on the object; give a challenge with a target checked by `goal`.",
+    "handle": "references/levels.md"
+   },
+   {
+    "claim": "The reference example `examples/seesaw-flat-g9-12.js` shows the figure() API. Fields: title, icon, level, mode, size, question, caption, leavesOut, try, controls (id, label, min, max, step, value, unit, or type toggle), model(s), goal(m,s), readout(m,s) returning an array of strings, and draw(m,s,f). Helpers: f.rect, f.text, f.arrow, f.line, f.poly, f.circle, f.group with rotate, f.ground, f.shadow. Colour names: cool, accent, warm, soft, edge, mid, ink, paper, lo, good.",
+    "handle": null
+   },
+   {
+    "claim": "The guidance warns against the classic false simplification that seasons are caused by distance from the Sun. `leavesOut` should name only one or two real next things the learner will meet.",
+    "handle": "references/levels.md"
+   },
+   {
+    "claim": "The build for round 1 passed and the console was clean.",
+    "handle": "rounds/01/figure.png"
+   }
+  ],
+  "identifiers": [
+   "figure.js",
+   "figure.html",
+   "figure.png",
+   "writes/01/figure.js",
+   "rounds/01/figure.png",
+   "references/levels.md",
+   "examples/seesaw-flat-g9-12.js",
+   "build",
+   "write_file",
+   "fetch_result",
+   "level 5-8",
+   "mode flat",
+   "city at 40° N",
+   "8 build runs allowed, 1 used"
+  ],
+  "dead_ends": [],
+  "open_questions": [
+   "Does the screenshot show layout problems such as overlap, clipping, or an overly tall aspect (1158x2049)?",
+   "Is the physics correct and free of the distance-from-Sun misconception?",
+   "Does the figure have a `goal`/try challenge suited to grade 5-8?",
+   "What changed between version 1 and version 2 of figure.js? Fetch `writes/01/figure.js` if you need the source."
+  ],
+  "current_state": "You have a first working draft of the figure. It is figure.js version 1 (6,210 bytes), stored at `writes/01/figure.js`. It was later replaced by a version 2, which I can't see in the turns I was given. Build round 1 passed: level 5-8, flat mode, 2 controls, about 57 drawn elements, 5 named parts, console clean, 4.4 s. It wrote figure.html and saved figure.png at `rounds/01/figure.png` (1158x2049). Nothing in these turns shows that you have looked at the screenshot yet. Run 1 of 8 is used. The user has about 10 minutes in total.\n\nThe design plan is for grades 5-8, deep. Noon sunlight is drawn as a 1 m wide beam landing on ruled ground in a city at 40° N. It has a month slider and an Earth's-tilt toggle, with a daylight-hours plot beside it.",
+  "next_action": "Fetch and inspect `rounds/01/figure.png`. The image is tall (1158x2049), so check layout, text overlap and readability. Also check the physics: noon sun altitude is about 90° − |lat − declination|, with declination of about ±23.4°, and the figure must not suggest that distance from the Sun causes the seasons. Fix any problems, rebuild, then give the teacher the finished figure with a short note. Keep it quick."
+ },
+ "pins": {
+  "write_file.plan": "Grades 5-8, deep: noon sunlight as a 1 m wide beam landing on ruled ground in a city at 40° N; month slider + Earth's-tilt toggle; daylight-hours plot beside it."
+ },
+ "keys": [
+  "writes/01/figure.js",
+  "rounds/01/figure.png"
+ ],
+ "source_carried": false,
+ "message": "# Earlier in this run (compacted)\n\nThe service folded your first 2 turns into this summary to keep the run within its context window; the turns after it are complete. Treat the summary as what happened.\n\n## Established\n- Level guidance for grades 5-8: one or two controls; whole numbers and plain units; show the arithmetic in the readout; define the idea on the spot; draw a ruler or scale on the object; give a challenge with a target checked by `goal`. (see references/levels.md)\n- The reference example `examples/seesaw-flat-g9-12.js` shows the figure() API. Fields: title, icon, level, mode, size, question, caption, leavesOut, try, controls (id, label, min, max, step, value, unit, or type toggle), model(s), goal(m,s), readout(m,s) returning an array of strings, and draw(m,s,f). Helpers: f.rect, f.text, f.arrow, f.line, f.poly, f.circle, f.group with rotate, f.ground, f.shadow. Colour names: cool, accent, warm, soft, edge, mid, ink, paper, lo, good.\n- The guidance warns against the classic false simplification that seasons are caused by distance from the Sun. `leavesOut` should name only one or two real next things the learner will meet. (see references/levels.md)\n- The build for round 1 passed and the console was clean. (see rounds/01/figure.png)\n\n## Exact identifiers\n- figure.js\n- figure.html\n- figure.png\n- writes/01/figure.js\n- rounds/01/figure.png\n- references/levels.md\n- examples/seesaw-flat-g9-12.js\n- build\n- write_file\n- fetch_result\n- level 5-8\n- mode flat\n- city at 40° N\n- 8 build runs allowed, 1 used\n\n## Dead ends\n- none\n\n## Open questions\n- Does the screenshot show layout problems such as overlap, clipping, or an overly tall aspect (1158x2049)?\n- Is the physics correct and free of the distance-from-Sun misconception?\n- Does the figure have a `goal`/try challenge suited to grade 5-8?\n- What changed between version 1 and version 2 of figure.js? Fetch `writes/01/figure.js` if you need the source.\n\n## Current state\nYou have a first working draft of the figure. It is figure.js version 1 (6,210 bytes), stored at `writes/01/figure.js`. It was later replaced by a version 2, which I can't see in the turns I was given. Build round 1 passed: level 5-8, flat mode, 2 controls, about 57 drawn elements, 5 named parts, console clean, 4.4 s. It wrote figure.html and saved figure.png at `rounds/01/figure.png` (1158x2049). Nothing in these turns shows that you have looked at the screenshot yet. Run 1 of 8 is used. The user has about 10 minutes in total.\n\nThe design plan is for grades 5-8, deep. Noon sunlight is drawn as a 1 m wide beam landing on ruled ground in a city at 40° N. It has a month slider and an Earth's-tilt toggle, with a daylight-hours plot beside it.\n\n## Next action\nFetch and inspect `rounds/01/figure.png`. The image is tall (1158x2049), so check layout, text overlap and readability. Also check the physics: noon sun altitude is about 90° − |lat − declination|, with declination of about ±23.4°, and the figure must not suggest that distance from the Sun causes the seasons. Fix any problems, rebuild, then give the teacher the finished figure with a short note. Keep it quick.\n\n## Your write_file.plan\nGrades 5-8, deep: noon sunlight as a 1 m wide beam landing on ruled ground in a city at 40° N; month slider + Earth's-tilt toggle; daylight-hours plot beside it.\n\n## Stored results from these turns\n`writes/01/figure.js`, `rounds/01/figure.png`; `fetch_result(key)` brings any of them back."
+}

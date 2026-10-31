@@ -62,7 +62,9 @@ def history_note(skill: Skill, profile: str) -> str:
         f"To keep this run small, the service replaces older material in your history with one-line stubs: the images of a "
         f"command result once a newer one exists ({kept}), earlier versions of `{m.artifact.name}` inside your "
         f"own `write_file` calls, and the tail of a long text result. A stub looks like `{example}`. Nothing is lost: "
-        "`fetch_result(key)` brings any of them back, so compare against an older result only when you need to."
+        "`fetch_result(key)` brings any of them back, so compare against an older result only when you need to. "
+        "If the run gets very long, the service may fold your earliest turns into a summary headed "
+        "\"Earlier in this run (compacted)\" in the first message; treat it as what happened."
     )
 
 

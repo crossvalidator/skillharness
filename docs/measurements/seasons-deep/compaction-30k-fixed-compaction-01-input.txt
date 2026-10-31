@@ -1,0 +1,208 @@
+The agent's task, as the user put it:
+
+I teach grade 6 science. Make me an interactive figure for tomorrow's lesson on why summer is hotter than winter. I've got about 10 minutes before my next class.
+
+The turns to summarise:
+
+## Turn 1
+Called read_file({"path": "references/levels.md"})
+Called read_file({"path": "examples/seesaw-flat-g9-12.js"})
+Result of read_file: # Pitching a figure at a level
+
+The level decides what the learner is asked to notice and how the page talks to them. The same object can serve every level; what changes is how much of its working is exposed.
+
+## Grades 1-4 (about ages 6-10)
+
+The learner should be able to say what happened in their own words after ten seconds of play.
+
+- **One cause, one effect.** One control. Moving it changes one visible thing.
+- **No units, no formula.** Compare instead of measure: more, less, the same, heavier, faster, fuller. Counting is fine ("3 steps from the middle").
+- **Familiar objects and people.** A playground, a kitchen, a bath, a torch in a dark room. `f.person` helps: children read a scene with people in it faster.
+- **Words.** Everyday words and short sentences. Write "push", not "force"; "middle", not "pivot". Say what to do in the challenge ("Slide the small kid until the seesaw is flat").
+- **The readout is a sentence**, and it changes at the moment that matters ("Balanced!").
+- **Truth still holds.** Simple is not the same as wrong. "Heavy things fall faster" is simple and false. If the true version cannot be said simply, show a narrower true thing.
+
+## Grades 5-8 (about ages 10-14)
+
+The learner can hold a relationship between two quantities and is starting to trust numbers.
+
+- **One or two controls.** Two is where they discover a trade-off (half the mass needs twice the distance).
+- **Whole numbers and plain units** (kg, m, seconds, °C). Show the sum in the readout: `40 kg × 1.0 m = 40`. Seeing the arithmetic is the lesson.
+- **Name the idea and define it on the spot**: "a turning effect: mass times distance from the pivot".
+- **A ruler or scale drawn on the object**, so numbers in the readout can be seen in the picture.
+- **A challenge with a target** ("Balance the 40 kg rider with a 25 kg rider"), checked by `goal`.
+
+## Grades 9-12 (about ages 14-18)
+
+The learner knows the vocabulary and is learning the formal model.
+
+- **School apparatus**: a trolley on a ramp, a pendulum on a clamp stand, a circuit with a meter, a beaker on a balance.
+- **For maths and money there is no apparatus, so draw the thing being counted** (stacks of coins, tiles filling a floor, a tank filling) and put a plot of the same model beside it with `f.plot`. The object makes the quantity real; the plot shows its shape over time.
+- **Two or three controls**, each a variable in the formula.
+- **Units and the formula.** Put the formula in the caption and the evaluated terms in the readout, to sensible significant figures.
+- **Show a derived quantity** the learner cannot see directly: the period, the net force, the rate.
+- **`leavesOut` names the idealisation** by its usual name: frictionless, massless string, small angles, ideal gas.
+
+## University
+
+The learner wants the mechanism, and wants to see how the parameters interact.
+
+- **The actual instrument or system**, not a classroom stand-in.
+- **Several controls, including ones that interact**, so the learner can find a regime change (damping from under to over, a filter's corner frequency, a reaction limited by one reagent then the other).
+- **A second view of the same model helps**: a small plot or trace beside the object, drawn from the same numbers. Draw it with flat shapes (`f.poly` with `open: true`) even in an isometric figure.
+- **State the model** in the caption: the equation, and what each control is in it.
+
+## Postgraduate
+
+The learner knows the textbook model. What they need is where it stops being true.
+
+- **Make the breakdown visible.** A control should take the system out of the regime where the simple model holds, and the figure should show the difference (the simple prediction as a ghost beside the fuller one).
+- **Assumptions are the content.** The caption says which assumptions the model makes; `leavesOut` says what the fuller treatment adds.
+- **Expect a weaker figure and a longer build.** Many ideas at this level are abstract. Say so rather than forcing a metaphor.
+
+## Ideas with no obvious object
+
+Some ideas are not mechanisms: a proof, a definition, a classification, a historical cause. Options, in order of preference:
+
+1. **Find the process inside it.** Sorting is a hand of cards being ordered. A fraction is a jug being poured into glasses. Probability is a bag of marbles being drawn from. Most abstract ideas have an operation that can be done to an object.
+2. **Use the instrument that measures it.** Temperature is a thermometer; pH is a strip of indicator paper; a statistical mean is the balance point of weights on a ruler.
+3. **Say it does not fit.** If the only honest drawing is boxes and arrows, tell the user this idea suits a diagram or a paragraph better, and offer the nearest idea that does have a mechanism.
+
+## Getting the facts right
+
+The learner cannot check the figure, and at the young levels neither can they tell a simplification from an error.
+
+- Write the model first and test it against a case you know the answer to (a seesaw with equal masses at equal distances balances).
+- Prefer a narrower true statement to a broader false one.
+- Watch for the classic false simplifications: seasons caused by distance from the sun, heavier objects falling faster, blood being blue in veins, electrons orbiting like planets, the tongue map, evolution as a ladder. If the idea is near one of these, the figure should not reinforce it.
+- `leavesOut` is not a disclaimer to fill with anything. Name the one or two real things the learner will meet next.
+- At deep depth, with a search tool available, check any number you are not sure of.
+
+Result of read_file: const G = 9.8;
+const LEFT = { mass: 40, arm: 1.5 };
+const BEAM = { mass: 10, arm: 0.6, from: -2, to: 3.2 };
+const PX = 80;
+const PIVOT = [250, 246];
+const FLOOR = 336;
+
+figure({
+  title: "Seesaw",
+  icon: "⚖️",
+  level: "9-12",
+  mode: "flat",
+  size: [780, 380],
+  question: "When is a beam in equilibrium?",
+  caption:
+    "The moment of a force is its turning effect about a pivot: M = F × d, where d is the perpendicular distance from the pivot to the force. Each load's weight is W = mg, with g = 9.8 N/kg. The beam is in equilibrium when the clockwise moments add up to the anticlockwise moments. A uniform beam's weight acts at its centre of mass, here 0.6 m to the right of the pivot.",
+  leavesOut:
+    "Friction at the pivot, and the small change in perpendicular distance as the beam tilts. The pivot also pushes up with a force equal to the total weight; it has no moment because it acts at the pivot.",
+  try: "Switch the beam's weight on, then balance the 40 kg load with a 30 kg load.",
+  controls: [
+    { id: "mass", label: "Mass of the right load", min: 10, max: 60, step: 5, value: 20, unit: "kg" },
+    { id: "arm", label: "Its distance from the pivot", min: 0.5, max: 3, step: 0.1, value: 1.5, unit: "m" },
+    { id: "beam", label: "Count the beam's own weight (10 kg)", type: "toggle", value: false },
+  ],
+
+  model(s) {
+    const round = (value) => Math.round(value * 10) / 10;
+    const leftForce = LEFT.mass * G;
+    const rightForce = round(s.mass * G);
+    const arm = round(s.arm);
+    const beamForce = BEAM.mass * G;
+    const anticlockwise = round(leftForce * LEFT.arm);
+    const load = round(rightForce * arm);
+    const beam = s.beam ? round(beamForce * BEAM.arm) : 0;
+    const clockwise = round(load + beam);
+    const net = round(clockwise - anticlockwise);
+    return { leftForce, rightForce, arm, beamForce, anticlockwise, load, beam, clockwise, net, level: Math.abs(net) < 3, tilt: Math.max(-8, Math.min(8, net / 60)) };
+  },
+  goal: (m, s) => s.beam && m.level && Math.abs(s.mass - 30) < 0.5,
+  readout: (m, s) => [
+    `Anticlockwise: ${m.leftForce.toFixed(0)} N × ${LEFT.arm} m = ${m.anticlockwise.toFixed(1)} N·m`,
+    `Clockwise: ${m.rightForce.toFixed(0)} N × ${m.arm.toFixed(1)} m = ${m.load.toFixed(1)} N·m${s.beam ? `, plus beam ${m.beamForce.toFixed(0)} N × ${BEAM.arm} m = ${m.beam.toFixed(1)} N·m, total ${m.clockwise.toFixed(1)} N·m` : ""}`,
+    m.level ? "Equilibrium: the moments are equal." : `Resultant moment ${Math.abs(m.net).toFixed(1)} N·m ${m.net > 0 ? "clockwise" : "anticlockwise"}.`,
+  ],
+
+  draw(m, s, f) {
+    const [px, py] = PIVOT;
+    const turn = (x, y) => {
+      const angle = (m.tilt * Math.PI) / 180;
+      const dx = x - px;
+      const dy = y - py;
+      return [px + dx * Math.cos(angle) - dy * Math.sin(angle), py + dx * Math.sin(angle) + dy * Math.cos(angle)];
+    };
+    const at = (metres) => px + metres * PX;
+    const crate = (metres, mass, fill) => {
+      const side = 30 + mass * 0.45;
+      return [f.rect(at(metres) - side / 2, py - 12 - side, side, side, { r: 6, fill, shadow: true }), f.text(at(metres), py - 20 - side, `${mass.toFixed(0)} kg`, { size: 13, weight: 600 })];
+    };
+    const weight = (metres, force, label, stroke) => {
+      const [x, y] = turn(at(metres), py + 4);
+      const length = Math.max(22, force / 15);
+      return [f.arrow(x, y, x, y + length, { stroke, head: 8 }), f.text(x, y + length + 15, label, { size: 12, fill: "mid" })];
+    };
+    const beam = [
+      f.rect(at(BEAM.from), py - 12, (BEAM.to - BEAM.from) * PX, 12, { r: 4, fill: "soft", stroke: "edge" }),
+      [-1, 1, 2, 3].map((metre) => [f.line(at(metre), py - 12, at(metre), py - 5, { stroke: "mid", width: 1.2 }), f.text(at(metre), py + 15, `${Math.abs(metre)} m`, { size: 11, fill: "mid" })]),
+      s.beam ? f.circle(at(BEAM.arm), py - 6, 3.5, { fill: "warm" }) : "",
+      crate(-LEFT.arm, LEFT.mass, "cool"),
+      crate(s.arm, s.mass, "accent"),
+    ];
+    const bar = (x, value, fill, label) => {
+      const height = (value / 1900) * 200;
+      return [f.rect(x - 22, 300 - height, 44, height, { r: 5, fill }), f.text(x, 292 - height, value.toFixed(0), { size: 12, weight: 600 }), f.text(x, 318, label, { size: 11, fill: "mid" })];
+    };
+    const beamBar = s.beam ? f.rect(710 - 22, 300 - (m.clockwise / 1900) * 200, 44, (m.beam / 1900) * 200, { r: 5, fill: "warm" }) : "";
+    const balance = 300 - (m.anticlockwise / 1900) * 200;
+    return [
+      f.ground(40, 560, FLOOR),
+      f.shadow(px, FLOOR + 2, 120),
+      f.poly([[px, py + 2], [px - 30, FLOOR], [px + 30, FLOOR]], { fill: "ink" }),
+      weight(-LEFT.arm, m.leftForce, `${m.leftForce.toFixed(0)} N`, "cool"),
+      weight(s.arm, m.rightForce, `${m.rightForce.toFixed(0)} N`, "accent"),
+      s.beam ? weight(BEAM.arm, m.beamForce * 2.4, `${m.beamForce.toFixed(0)} N`, "warm") : "",
+      f.group(beam, { rotate: [m.tilt, px, py] }),
+      f.circle(px, py, 6, { fill: "paper", stroke: "ink", width: 3 }),
+      f.text(px, FLOOR + 22, "pivot", { size: 11, fill: "mid" }),
+      f.rect(588, 40, 172, 300, { r: 12, fill: "paper", stroke: "lo" }),
+      f.text(674, 64, "moments (N·m)", { size: 12, fill: "mid" }),
+      f.line(604, 300, 744, 300, { stroke: "mid", width: 1.2 }),
+      bar(638, m.anticlockwise, "cool", "anticlockwise"),
+      bar(710, m.clockwise, "accent", "clockwise"),
+      beamBar,
+      f.line(604, balance, 744, balance, { stroke: m.level ? "good" : "lo", width: 1.4, dash: "4 4" }),
+    ];
+  },
+});
+
+
+## Turn 2
+Called write_file({"plan": "Grades 5-8, deep: a side view of a town at 40°N under the noon sun — a 1 m beam of sunlight spreads over more ground when the sun is low, plus a daylight bar and a year plot; month slider and an Earth's-tilt toggle.", "source": "[write_file figure.js version 1, 6,712 chars | replaced by version 2 | fetch_result('writes/01/figure.js')]"})
+Called build({})
+Result of write_file: Wrote figure.js (6723 bytes). Call `build` to check it.
+Result of build: figure.js: level 5-8, flat, 2 control(s), about 59 drawn elements, 5 named parts
+warning: figure.js: caption is 52 words; aim for 50 or fewer at this level
+wrote figure.html
+saved figure.png
+console: clean
+build took 4.6 s
+Run 1 of 8. figure.png: [rounds/01/figure.png | build round 1: passed | 1158x2223 | fetch_result('rounds/01/figure.png')]
+
+The turns after them, which the agent keeps in full; read them for context and do not summarise them:
+
+## Turn 3
+Called write_file({"source": "<version 2 of figure.js, 6,967 chars>\nconst LAT = 40;            // a town at 40° north\nconst TILT = 23.44;\nconst PX = 60;             // pixels per metre on the ground\nconst GY = 300;            // ground level\nconst X0 = 200;            // left edge of the sunlit patch\nconst MONTHS = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"];\nconst rad = (d) => (d * Math.PI) / 180;\n\n// Sun's declination on the 21st of month m (1-12), allowing in-between values\nconst decl = (m, tilt) => (tilt ? TILT * Math.sin((2 * Math.PI * (m - 3)) / 12) : 0);\nconst noonAlt = (m, tilt) => 90 - LAT + decl(m, tilt);\nconst dayHours = (m, tilt) => {\n  const c = -Math.tan(rad(LAT)) * Math.tan(rad(decl(m, tilt)));\n  return (2 * (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI) / 15;\n};\n\nfigure({\n  title: \"Summer and winter sun\",\n  icon: \"☀️\",\n  level: \"5-8\",\n  depth: \"deep\",\n  mode: \"flat\",\n  size: [780, 380],\n  question: \"Why is summer hotter than winter?\",\n  caption:\n    \"Earth's axis is tilted, so in summer our half leans toward the sun. The noon sun climbs higher and its light hits the ground squarely: the same beam covers less ground, so each metre gets more heat. Days get longer. Distance isn't the cause: Earth is closest in January.\",\n  leavesOut:\n    \"Air, clouds, oceans and soil storing heat also matter, which is why the hottest weeks come about a month after the longest day. The town is at 40° north (like Madrid or Philadelphia); in the Southern Hemisphere the seasons are swapped. Only the noon sun is shown, not its path across the sky.\",\n  try: \"Find the day when 1 m of sunlight spreads over the most ground. Then switch the tilt off: what happens to winter?\",\n  tour: true,\n  controls: [\n    { id: \"month\", label: \"Date\", min: 1, max: 12, step: 1, value: 6, format: (v) => \"21 \" + MONTHS[Math.round(v) - 1] },\n    { id: \"tilt\", label: \"Earth's tilt (23°)\", type: \"toggle\", value: true },\n  ],\n\n  model(s) {\n    const alt = noonAlt(s.month, s.tilt);                 // raw, for motion\n    const altR = Math.round(alt);\n    const spread = Math.round(100 / Math.sin(rad(alt))) / 100;   // metres of ground per metre of beam\n    const share = Math.round(100 / spread);\n... (107 more lines)"})
+Called build({"state": "month=12,tilt=true", "phone": true, "dark_shot": true})
+Result of write_file: Wrote figure.js (6979 bytes). Call `build` to check it.
+Result of build: figure.js: level 5-8, flat, 2 control(s), about 65 drawn elements, 5 named parts
+wrote figure.html
+saved figure.png
+console: clean
+saved figure-phone.png
+console: clean
+saved figure-state.png
+console: clean
+saved figure-dark.png
+console: clean
+build took 10.6 s
+Run 2 of 8. figure.png: [image rounds/02/figure.png] figure-state.png: [image rounds/02/figure-state.png] figure-phone.png: [image rounds/02/figure-phone.png] figure-dark.png: [image rounds/02/figure-dark.png]

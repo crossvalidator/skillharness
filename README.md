@@ -128,6 +128,7 @@ runs/<run id>/
   rounds/01/            artifact, outputs and images of each round; a long command log in full
   rounds/02/
   writes/01/            every accepted version of the artifact
+  context/              one compaction-NN.json and -input.txt per compaction, when any happened
   transcript.json       every message as the model last saw it: image bytes replaced by their
                         store key, older images and versions by their stubs
   result.json           the finished or failed event: summary, extra fields, rounds, seconds,
@@ -187,10 +188,15 @@ defaults:
   lines plus a stub. A stub names the store key, the round, whether it passed and its size, and
   `fetch_result(key)` brings the original back. Only the turn that has just aged out is rewritten,
   so the provider's cached prefix stays identical between requests.
-- **Compaction, behind a threshold.** Next: when the previous request's input reaches `compact_at`
-  of the model's context window, the middle of the history is replaced by a structured summary from
-  a cheaper model, with the task, the plan and the current artifact pinned and the recent turns kept
-  verbatim. The design is in `docs/context-management.md`.
+- **Compaction, behind a threshold.** When the previous request reaches `compact_at` of the model's
+  context window (or of `budget_tokens`), the middle of the history is replaced by a structured
+  summary from a cheaper model of the same provider (established facts with store keys, exact
+  identifiers, dead ends, open questions, current state, next action), with the task first, the
+  latest artifact source and any `pin` fields carried, and the recent turns kept verbatim. It waits
+  when the last call opened a `sequences` pair, never fires twice without two new turns between, and
+  a failed compactor call leaves the history alone. Two events, `compaction_started` and
+  `compaction_finished`, bracket the pause; `context/compaction-NN.json` in the run folder records
+  it. The design is in `docs/context-management.md`.
 
 The `finished` event carries a `context` block with what happened: images and versions elided, text
 results stored, fetches made, compactions. Measurements on the same eval prompt with and without
@@ -198,7 +204,7 @@ each rule go in `docs/measurements.md`.
 
 ## Status
 
-v0.1.0 released; elision and `fetch_result` are on `main` since 2026-10-30 and will be v0.2.0 with
-compaction. The manifest format may still change between minor versions; the event contract is meant
+v0.1.0 released; elision, `fetch_result` and compaction are on `dev` (2026-10-30 and 31) and will
+be v0.2.0. The manifest format may still change between minor versions; the event contract is meant
 to stay. Extracted from a production service that builds interactive teaching figures, which is its
 first consumer. MIT licence.
