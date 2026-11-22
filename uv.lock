@@ -2059,7 +2059,7 @@ wheels = [
 
 [[package]]
 name = "skillharness"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "obstore" },
@@ -2083,7 +2083,7 @@ dev = [
 requires-dist = [
     { name = "modal", marker = "extra == 'modal'", specifier = ">=1.6" },
     { name = "obstore", specifier = ">=0.12" },
-    { name = "pydantic-ai-slim", extras = ["anthropic", "openai"], specifier = ">=2.56.0" },
+    { name = "pydantic-ai-slim", extras = ["anthropic", "openai"], specifier = ">=2.63.0" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 provides-extras = ["modal"]

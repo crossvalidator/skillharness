@@ -1,12 +1,12 @@
 [project]
 name = "skillharness"
-version = "0.2.0"
+version = "0.2.1"
 description = "Run an Agent Skill folder as a bounded, recorded run on any model: sandboxed commands, a hard budget, typed events."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-    "pydantic-ai-slim[anthropic,openai]>=2.56.0",
+    "pydantic-ai-slim[anthropic,openai]>=2.63.0",
     "pyyaml>=6",
     "obstore>=0.12",
 ]

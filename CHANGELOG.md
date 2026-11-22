@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.1 (2026-11-22)
+
+- Requires `pydantic-ai-slim>=2.63.0`: compaction imports `RetryFeedbackPart`, which older versions
+  do not have, so v0.2.0 failed to import for a consumer locked on an older pydantic-ai.
+
 ## v0.2.0 (2026-11-22)
 
 - `PydanticAIRunner(..., infra=)` takes an async callable the runner awaits once when the run ends;

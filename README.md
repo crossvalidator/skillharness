@@ -46,7 +46,7 @@ run the same way, so runs can be compared, replayed and billed.
 Python 3.12 or newer. From a tag:
 
 ```
-uv add "skillharness @ git+https://github.com/crossvalidator/skillharness@v0.2.0"
+uv add "skillharness @ git+https://github.com/crossvalidator/skillharness@v0.2.1"
 ```
 
 or, to work on it:
@@ -204,7 +204,7 @@ each rule go in `docs/measurements.md`.
 
 ## Status
 
-v0.2.0 released (2026-11-22) with elision, `fetch_result` and compaction, measured in
+v0.2.1 released (2026-11-22) with elision, `fetch_result` and compaction, measured in
 `docs/measurements.md`. The manifest format may still change between minor versions; the event contract is meant
 to stay. Extracted from a production service that builds interactive teaching figures, which is its
 first consumer. MIT licence.
