@@ -8,7 +8,7 @@ from pathlib import Path
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from skillharness.contract import CommandFinishedEvent, FailedEvent, FinishedEvent, PlanEvent
+from skillharness.contract import CommandFinishedEvent, FailedEvent, FinishedEvent, InfraTotals, PlanEvent
 from skillharness.manifest import Manifest
 from skillharness.prompt import system_prompt
 from skillharness.skill import Skill, load_skill
@@ -53,6 +53,31 @@ async def test_happy_path(chart: Skill, tmp_path: Path):
     assert result["skill"]["git_hash"] == chart.git_hash and result["type"] == "finished" and result["vars"] == {"audience": "a report"}
     transcript = json.dumps(json.loads(await store.get("t1", "transcript.json")))
     assert "<see identifier>" in transcript and "rounds/01/chart.png" in transcript
+
+
+async def test_infra_hook_lands_in_the_event_and_result(chart: Skill, tmp_path: Path):
+    source = EXAMPLE.read_text()
+    calls = []
+
+    async def infra():
+        calls.append(1)
+        return InfraTotals(sandbox_seconds=40, function_seconds=45, compute_cost_usd=0.004, store_writes=9, store_reads=0, store_cost_usd=0.00004)
+
+    model = scripted([[ToolCallPart("write_file", {"source": source, "plan": "Line chart."})], [ToolCallPart("render", {})]])
+    runner, store = runner_for(chart, tmp_path, model)
+    runner.infra = infra
+    done = (await collect(runner, request_for(chart, tmp_path)))[-1]
+    assert isinstance(done, FinishedEvent) and done.infra is not None and done.infra.sandbox_seconds == 40 and calls == [1]
+    result = json.loads(await store.get("t1", "result.json"))
+    assert result["infra"]["compute_cost_usd"] == 0.004
+
+    async def broken():
+        raise RuntimeError("no meter")
+
+    runner, store = runner_for(chart, tmp_path, scripted([[ToolCallPart("write_file", {"source": source, "plan": "Line chart."})], [ToolCallPart("render", {})]]))
+    runner.infra = broken
+    done = (await collect(runner, request_for(chart, tmp_path)))[-1]
+    assert isinstance(done, FinishedEvent) and done.infra is None  # the result survives a failing meter
 
 
 async def test_command_failure_then_cap(chart: Skill, tmp_path: Path):

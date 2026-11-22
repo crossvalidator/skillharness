@@ -12,7 +12,7 @@ import json
 import sys
 import time
 import traceback
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
 from pydantic import BaseModel
@@ -21,7 +21,7 @@ from pydantic_ai.messages import ModelMessage, TextPart
 from pydantic_ai.models import Model
 from pydantic_ai.usage import RunUsage
 
-from .contract import Event, FailedEvent, FinishedEvent, NoteEvent, RunRequest, UsageTotals
+from .contract import Event, FailedEvent, FinishedEvent, InfraTotals, NoteEvent, RunRequest, UsageTotals
 from .models import DEFAULT_MODEL, MODELS, ModelSpec, make_model, make_settings
 from .prompt import system_prompt, user_prompt
 from .sandbox import CommandBackend
@@ -74,7 +74,9 @@ def totals(spec: ModelSpec, usage: RunUsage, extra_cost: float = 0.0) -> UsageTo
 
 class PydanticAIRunner:
     """Runs one request. `model` overrides the provider model and `compactor` the compaction model
-    (tests pass FunctionModels)."""
+    (tests pass FunctionModels). `infra`, if given, is awaited once when the run ends and its
+    `InfraTotals` (the consumer's sandbox seconds, store operations and infrastructure cost) go into
+    the `finished` or `failed` event and `result.json`; an error in it is logged and leaves them empty."""
 
     def __init__(
         self,
@@ -86,6 +88,7 @@ class PydanticAIRunner:
         compactor: Model | None = None,
         models: dict[str, ModelSpec] = MODELS,
         stream: bool = True,
+        infra: Callable[[], Awaitable[InfraTotals | None]] | None = None,
     ) -> None:
         self.skill = skill
         self.backend = backend
@@ -94,6 +97,7 @@ class PydanticAIRunner:
         self.compactor_override = compactor
         self.models = models
         self.stream = stream
+        self.infra = infra
 
     async def run(self, request: RunRequest) -> AsyncIterator[Event]:
         queue: asyncio.Queue[Event | None] = asyncio.Queue()
@@ -211,6 +215,12 @@ class PydanticAIRunner:
             "skill": request.skill.model_dump(),
             "budget": request.budget.model_dump(mode="json"),
         }
+        infra: InfraTotals | None = None
+        if self.infra is not None:
+            try:
+                infra = await self.infra()
+            except Exception:  # noqa: BLE001 - the infrastructure numbers must not cost the result
+                traceback.print_exc(file=sys.stderr)
         if failure is None and state.deliverable_ready:
             # The last successful outputs of every command go to the top of the folder.
             outputs: dict[str, str] = {}
@@ -236,11 +246,12 @@ class PydanticAIRunner:
                 usage=use,
                 stopped_by=stopped_by,  # type: ignore[arg-type]
                 context=state.context,
+                infra=infra,
             )
         else:
             reason = failure or f"nothing passed before the run stopped ({stopped_by})"
             event = FailedEvent(
-                reason=reason, transcript_key=TRANSCRIPT_KEY, rounds=state.rounds, seconds=seconds, usage=use, context=state.context
+                reason=reason, transcript_key=TRANSCRIPT_KEY, rounds=state.rounds, seconds=seconds, usage=use, context=state.context, infra=infra
             )
         await state.store.put(state.run_id, RESULT_KEY, json.dumps({**base, **event.model_dump(mode="json")}, indent=1).encode())
         return event

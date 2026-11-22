@@ -145,7 +145,7 @@ Every run leaves `runs/<run_id>/` in the active store. It is the whole record.
 | `<outputs>` | the last successful command's outputs, copied to the top at finish |
 | `transcript.json` | every message and tool call as the model last saw it: images stripped, older items as stubs |
 | `result.json` | the `finished` or `failed` event |
-| `infra.json` | infrastructure seconds and cost, when the consumer measures them |
+| (in `result.json`) | infrastructure seconds and cost, when the consumer passes `infra=` to the runner (v0.2.0; before that a separate `infra.json`) |
 
 ## Package layout
 

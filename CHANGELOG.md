@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 (2026-11-22)
+
+- `PydanticAIRunner(..., infra=)` takes an async callable the runner awaits once when the run ends;
+  its `InfraTotals` go into the `finished` or `failed` event and into `result.json`, so a consumer
+  that measures sandbox seconds and store operations no longer has to write them beside it.
 
 - Context management, step 1 and 2 of docs/context-management.md: before every model request, images
   in command results older than the newest `keep_turns` become one-line stubs, earlier artifact
